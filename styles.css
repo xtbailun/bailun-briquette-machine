@@ -1208,6 +1208,25 @@ a {
   transform: translateY(-2px);
 }
 
+@media (max-width: 768px) {
+  .wa-float {
+    right: 14px;
+    bottom: 14px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .wa-float span {
+    display: none;
+  }
+
+  .site-footer {
+    padding-bottom: 76px;
+  }
+}
+
 .quote-form {
   background: #fff;
   color: var(--ink-dark);
