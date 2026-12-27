@@ -1185,6 +1185,38 @@ a {
   text-underline-offset: 3px;
 }
 
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn-feedback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  transition: opacity 0.16s ease;
+}
+
+.btn-feedback:hover {
+  opacity: 0.9;
+}
+
+.btn-feedback-wa {
+  background: #16a34a;
+}
+
+.btn-feedback-mail {
+  background: var(--teal);
+}
+
 .wa-float {
   position: fixed;
   right: 22px;

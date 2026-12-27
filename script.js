@@ -155,9 +155,17 @@
         rfqSubmitBtn.textContent = 'Sending Inquiry...';
       }
 
+      formFeedback.hidden = false;
+      formFeedback.className = 'form-feedback';
+      formFeedback.innerHTML = 'Sending your inquiry to <strong>George@xtbailun.com</strong>...';
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 6000);
+
       try {
         const res = await fetch('https://formsubmit.co/ajax/George@xtbailun.com', {
           method: 'POST',
+          signal: controller.signal,
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
@@ -165,6 +173,7 @@
           body: JSON.stringify({
             _subject: subject,
             _template: 'table',
+            _captcha: 'false',
             Name: name,
             'Phone / WhatsApp': phone,
             Email: email,
@@ -172,23 +181,34 @@
           }),
         });
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        clearTimeout(timeoutId);
+        const data = await res.json().catch(() => ({}));
+        const delivered = res.ok && data.success !== 'false' && data.success !== false;
+
+        if (!delivered) {
+          throw new Error(data.message || `HTTP ${res.status}`);
+        }
 
         formFeedback.hidden = false;
         formFeedback.className = 'form-feedback';
         formFeedback.innerHTML =
           `<strong>Inquiry Sent Successfully!</strong><br />` +
           `Thank you, <strong>${name}</strong>. We received your Phone / WhatsApp (<strong>${phone}</strong>) and email, and will contact you shortly.<br />` +
-          `<a class="feedback-whatsapp" href="${waHref}" target="_blank" rel="noopener noreferrer">Need a faster reply? Chat on WhatsApp (+86 150 0319 8857) &rarr;</a>`;
+          `<div class="feedback-actions">` +
+          `<a class="btn-feedback btn-feedback-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp (+86 150 0319 8857)</a>` +
+          `</div>`;
         quoteForm.reset();
       } catch (err) {
+        clearTimeout(timeoutId);
         formFeedback.hidden = false;
         formFeedback.className = 'form-feedback';
         formFeedback.innerHTML =
-          `<strong>Inquiry Ready for ${name}</strong><br />` +
-          `Phone / WhatsApp: <strong>${phone}</strong> &middot; Email: <strong>${email}</strong><br />` +
-          `<a class="feedback-mailto" href="${mailtoHref}">Send via Email (George@xtbailun.com) &rarr;</a>` +
-          `<a class="feedback-whatsapp" href="${waHref}" target="_blank" rel="noopener noreferrer">Send via WhatsApp (+86 150 0319 8857) &rarr;</a>`;
+          `<strong>Ready to Send &mdash; Choose Instant Contact:</strong><br />` +
+          `Name: <strong>${name}</strong> &middot; Phone/WhatsApp: <strong>${phone}</strong> &middot; Email: <strong>${email}</strong>` +
+          `<div class="feedback-actions">` +
+          `<a class="btn-feedback btn-feedback-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">Send via WhatsApp (+86 150 0319 8857)</a>` +
+          `<a class="btn-feedback btn-feedback-mail" href="${mailtoHref}">Send via Email (George@xtbailun.com)</a>` +
+          `</div>`;
       } finally {
         if (rfqSubmitBtn) {
           rfqSubmitBtn.disabled = false;
