@@ -124,7 +124,18 @@
   const formFeedback = document.getElementById('formFeedback');
   const rfqSubmitBtn = document.getElementById('rfqSubmitBtn');
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   if (quoteForm && formFeedback) {
+    const defaultSubmitText = rfqSubmitBtn ? rfqSubmitBtn.textContent : 'Send Inquiry Now';
+
     quoteForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('rfqName').value.trim();
@@ -139,31 +150,37 @@
         return;
       }
 
-      const subject = `New Briquette Machine Inquiry from ${name}`;
+      const subject = 'New Briquette Machine Inquiry from briquette.ai.studio';
       const inquiryText =
         `Hello George, I would like to inquire about BLM Series Briquette Machines:\n\n` +
         `- Name: ${name}\n` +
         `- Phone / WhatsApp: ${phone}\n` +
         `- Email: ${email}\n` +
-        (notes ? `- Message: ${notes}\n` : '') +
+        (notes ? `- Inquiry Details: ${notes}\n` : '') +
         `\nThank you.`;
-      const mailtoHref = `mailto:George@xtbailun.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(inquiryText)}`;
+      const mailtoHref = `mailto:george@xtbailun.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(inquiryText)}`;
       const waHref = `https://wa.me/8615003198857?text=${encodeURIComponent(inquiryText)}`;
+
+      const instantButtonsHtml =
+        `<div class="feedback-actions">` +
+        `<a class="btn-feedback btn-feedback-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">Send via WhatsApp (+86 150 0319 8857)</a>` +
+        `<a class="btn-feedback btn-feedback-mail" href="${mailtoHref}">Send via Email (george@xtbailun.com)</a>` +
+        `</div>`;
 
       if (rfqSubmitBtn) {
         rfqSubmitBtn.disabled = true;
-        rfqSubmitBtn.textContent = 'Sending Inquiry...';
+        rfqSubmitBtn.textContent = 'Sending...';
       }
 
       formFeedback.hidden = false;
       formFeedback.className = 'form-feedback';
-      formFeedback.innerHTML = 'Sending your inquiry to <strong>George@xtbailun.com</strong>...';
+      formFeedback.textContent = 'Sending your inquiry...';
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
 
       try {
-        const res = await fetch('https://formsubmit.co/ajax/George@xtbailun.com', {
+        const res = await fetch('https://formsubmit.co/ajax/george@xtbailun.com', {
           method: 'POST',
           signal: controller.signal,
           headers: {
@@ -171,48 +188,64 @@
             'Accept': 'application/json',
           },
           body: JSON.stringify({
+            name,
+            phone_whatsapp: phone,
+            email,
+            inquiry_details: notes,
             _subject: subject,
             _template: 'table',
             _captcha: 'false',
-            Name: name,
-            'Phone / WhatsApp': phone,
-            Email: email,
-            Message: notes || 'General quote inquiry',
           }),
         });
 
-        clearTimeout(timeoutId);
-        const data = await res.json().catch(() => ({}));
-        const delivered = res.ok && data.success !== 'false' && data.success !== false;
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = rawText ? JSON.parse(rawText) : null;
+        } catch {
+          data = null;
+        }
 
-        if (!delivered) {
-          throw new Error(data.message || `HTTP ${res.status}`);
+        const isSuccess =
+          res.ok &&
+          data !== null &&
+          (data.success === true || data.success === 'true');
+
+        if (!isSuccess) {
+          const serverMsg =
+            (data && typeof data.message === 'string' && data.message.trim()) ||
+            (data && typeof data.error === 'string' && data.error.trim()) ||
+            rawText.trim() ||
+            `HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''}`;
+          const failure = new Error(serverMsg);
+          failure.serverMessage = serverMsg;
+          throw failure;
         }
 
         formFeedback.hidden = false;
         formFeedback.className = 'form-feedback';
         formFeedback.innerHTML =
-          `<strong>Inquiry Sent Successfully!</strong><br />` +
-          `Thank you, <strong>${name}</strong>. We received your Phone / WhatsApp (<strong>${phone}</strong>) and email, and will contact you shortly.<br />` +
-          `<div class="feedback-actions">` +
-          `<a class="btn-feedback btn-feedback-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp (+86 150 0319 8857)</a>` +
-          `</div>`;
+          `<strong>Thank you! Your inquiry has been sent. We will reply soon.</strong>`;
         quoteForm.reset();
       } catch (err) {
-        clearTimeout(timeoutId);
+        const isTimeout = err && err.name === 'AbortError';
+        const serverResponse = isTimeout
+          ? 'Request timed out after 20 seconds.'
+          : (err && err.serverMessage) ||
+            (err && err.message) ||
+            'Unable to reach the email service.';
+
         formFeedback.hidden = false;
-        formFeedback.className = 'form-feedback';
+        formFeedback.className = 'form-feedback is-error';
         formFeedback.innerHTML =
-          `<strong>Ready to Send &mdash; Choose Instant Contact:</strong><br />` +
-          `Name: <strong>${name}</strong> &middot; Phone/WhatsApp: <strong>${phone}</strong> &middot; Email: <strong>${email}</strong>` +
-          `<div class="feedback-actions">` +
-          `<a class="btn-feedback btn-feedback-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">Send via WhatsApp (+86 150 0319 8857)</a>` +
-          `<a class="btn-feedback btn-feedback-mail" href="${mailtoHref}">Send via Email (George@xtbailun.com)</a>` +
-          `</div>`;
+          `<strong>Automatic sending did not go through.</strong> Please use the instant buttons below to send your inquiry right away.<br />` +
+          `<span>Server response: ${escapeHtml(serverResponse)}</span>` +
+          instantButtonsHtml;
       } finally {
+        clearTimeout(timeoutId);
         if (rfqSubmitBtn) {
           rfqSubmitBtn.disabled = false;
-          rfqSubmitBtn.textContent = 'Send Inquiry Now';
+          rfqSubmitBtn.textContent = defaultSubmitText;
         }
       }
     });
