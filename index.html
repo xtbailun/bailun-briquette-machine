@@ -603,66 +603,25 @@
           <input type="hidden" name="_template" value="table" />
           <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
 
-          <div class="form-row">
-            <div class="form-field">
-              <label for="rfqModel">Preferred Model</label>
-              <select id="rfqModel" name="model">
-                <option value="BLM-300">BLM-300 (3&ndash;4 t/h &middot; 4 kW &middot; 220V 1-Ph Available)</option>
-                <option value="BLM-350" selected>BLM-350 (4&ndash;5 t/h &middot; 5.5 kW)</option>
-                <option value="BLM-400">BLM-400 (6&ndash;8 t/h &middot; 7.5 kW)</option>
-                <option value="BLM-500">BLM-500 (13&ndash;15 t/h &middot; 11 kW)</option>
-                <option value="BLM-650">BLM-650 (15&ndash;20 t/h &middot; 37 kW)</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="rfqPower">Power Source</label>
-              <select id="rfqPower" name="power">
-                <option value="Electric Motor">Electric Motor (3-Phase)</option>
-                <option value="Electric Motor (Single-Phase 220V)">Electric Motor (Single-Phase 220V &mdash; 4 kW BLM-300)</option>
-                <option value="Diesel Engine">Diesel Engine (Off-Grid)</option>
-              </select>
-            </div>
-          </div>
-
           <div class="form-field">
-            <label for="rfqPressing">Pressing System</label>
-            <select id="rfqPressing" name="pressing">
-              <option value="Standard Mechanical Pressure">Standard Mechanical Pressure</option>
-              <option value="Hydraulic System (Custom Upgrade)">Hydraulic System (Custom Upgrade on BLM-300&ndash;650)</option>
-            </select>
+            <label for="rfqName">Your Name *</label>
+            <input type="text" id="rfqName" name="name" required placeholder="Full name" />
           </div>
 
           <div class="form-row">
             <div class="form-field">
-              <label for="rfqShape">Briquette Shape</label>
-              <select id="rfqShape" name="shape">
-                <option value="Oval / Egg BBQ Briquette">Oval / Egg BBQ Briquette</option>
-                <option value="Pillow Shape">Pillow Shape</option>
-                <option value="Round Coal Ball">Round Coal Ball</option>
-                <option value="Cylindrical Stick">Cylindrical Stick</option>
-                <option value="Custom Mold Profile">Custom Mold Profile</option>
-              </select>
+              <label for="rfqPhone">Phone / WhatsApp *</label>
+              <input type="tel" id="rfqPhone" name="phone" required placeholder="e.g. +86 150 0319 8857" />
             </div>
             <div class="form-field">
-              <label for="rfqMaterial">Raw Material</label>
-              <input type="text" id="rfqMaterial" name="material" placeholder="e.g., Charcoal fines, coal dust" />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-field">
-              <label for="rfqName">Your Name *</label>
-              <input type="text" id="rfqName" name="name" required placeholder="Full name" />
-            </div>
-            <div class="form-field">
-              <label for="rfqEmail">Work Email *</label>
+              <label for="rfqEmail">Email *</label>
               <input type="email" id="rfqEmail" name="email" required placeholder="name@company.com" />
             </div>
           </div>
 
           <div class="form-field">
-            <label for="rfqNotes">Project Notes &amp; Destination Port</label>
-            <textarea id="rfqNotes" name="notes" rows="3" placeholder="Share voltage requirements, destination port, or target briquette size..."></textarea>
+            <label for="rfqNotes">Inquiry Details (Optional)</label>
+            <textarea id="rfqNotes" name="notes" rows="3" placeholder="Model (BLM-300 to BLM-650), Electric / Diesel / Hydraulic, or target capacity..."></textarea>
           </div>
 
           <div class="form-actions">

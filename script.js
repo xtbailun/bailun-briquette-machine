@@ -73,41 +73,53 @@
     updateRecommendation();
   }
 
-  // Quick-select buttons for quote form
-  const rfqModel = document.getElementById('rfqModel');
-  const rfqPower = document.getElementById('rfqPower');
-  const rfqPressing = document.getElementById('rfqPressing');
+  // Quick-select buttons pre-fill the simple inquiry box and scroll to #quote
+  const rfqNotes = document.getElementById('rfqNotes');
+  const rfqName = document.getElementById('rfqName');
   const quoteSection = document.getElementById('quote');
+  const pickedPrefs = { model: '', power: '', pressing: '' };
+
+  function syncQuickNote() {
+    if (!rfqNotes) return;
+    const parts = [pickedPrefs.model, pickedPrefs.power, pickedPrefs.pressing].filter(Boolean);
+    if (parts.length) {
+      rfqNotes.value = `Interested in: ${parts.join(' · ')}`;
+    }
+  }
 
   document.querySelectorAll('.select-model-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (rfqModel && btn.dataset.model) {
-        rfqModel.value = btn.dataset.model;
+      if (btn.dataset.model) {
+        pickedPrefs.model = btn.dataset.model;
         highlightModel(btn.dataset.model);
+        syncQuickNote();
       }
       if (quoteSection) quoteSection.scrollIntoView({ behavior: 'smooth' });
+      if (rfqName) rfqName.focus({ preventScroll: true });
     });
   });
 
   document.querySelectorAll('.select-power-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (rfqPower && btn.dataset.power) {
-        rfqPower.value = btn.dataset.power;
+      if (btn.dataset.power) {
+        pickedPrefs.power = btn.dataset.power;
+        syncQuickNote();
       }
       if (quoteSection) quoteSection.scrollIntoView({ behavior: 'smooth' });
+      if (rfqName) rfqName.focus({ preventScroll: true });
     });
   });
 
   document.querySelectorAll('.select-hydraulic-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (rfqPressing) {
-        rfqPressing.value = 'Hydraulic System (Custom Upgrade)';
-      }
+      pickedPrefs.pressing = 'Custom Hydraulic Version';
+      syncQuickNote();
       if (quoteSection) quoteSection.scrollIntoView({ behavior: 'smooth' });
+      if (rfqName) rfqName.focus({ preventScroll: true });
     });
   });
 
-  // Quote form validation & automatic FormSubmit email delivery
+  // Simple contact form validation & automatic FormSubmit email delivery
   const quoteForm = document.getElementById('quoteForm');
   const formFeedback = document.getElementById('formFeedback');
   const rfqSubmitBtn = document.getElementById('rfqSubmitBtn');
@@ -116,32 +128,24 @@
     quoteForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('rfqName').value.trim();
+      const phone = document.getElementById('rfqPhone').value.trim();
       const email = document.getElementById('rfqEmail').value.trim();
-      const model = rfqModel ? rfqModel.value : 'BLM-350';
-      const power = rfqPower ? rfqPower.value : 'Electric Motor';
-      const pressing = rfqPressing ? rfqPressing.value : 'Standard Mechanical Pressure';
-      const shape = document.getElementById('rfqShape').value;
-      const material = document.getElementById('rfqMaterial').value.trim() || 'Coal / Charcoal fines';
-      const notes = document.getElementById('rfqNotes').value.trim();
+      const notes = rfqNotes ? rfqNotes.value.trim() : '';
 
-      if (!name || !email || !email.includes('@')) {
+      if (!name || !phone || !email || !email.includes('@')) {
         formFeedback.hidden = false;
         formFeedback.className = 'form-feedback is-error';
-        formFeedback.textContent = 'Please enter your name and a valid work email address.';
+        formFeedback.textContent = 'Please enter your name, Phone / WhatsApp number, and a valid email address.';
         return;
       }
 
-      const subject = `Briquette Machine Quote Inquiry - ${model} (${pressing})`;
+      const subject = `New Briquette Machine Inquiry from ${name}`;
       const inquiryText =
-        `Hello George, I would like to request a quote from Xingtai Bailun Machinery Manufacturing Co., Ltd.:\n\n` +
-        `- Model: ${model}\n` +
-        `- Power Source: ${power}\n` +
-        `- Pressing System: ${pressing}\n` +
-        `- Briquette Shape: ${shape}\n` +
-        `- Raw Material: ${material}\n` +
+        `Hello George, I would like to inquire about BLM Series Briquette Machines:\n\n` +
         `- Name: ${name}\n` +
-        `- Reply Email: ${email}\n` +
-        (notes ? `- Notes / Destination Port: ${notes}\n` : '') +
+        `- Phone / WhatsApp: ${phone}\n` +
+        `- Email: ${email}\n` +
+        (notes ? `- Message: ${notes}\n` : '') +
         `\nThank you.`;
       const mailtoHref = `mailto:George@xtbailun.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(inquiryText)}`;
       const waHref = `https://wa.me/8615003198857?text=${encodeURIComponent(inquiryText)}`;
@@ -161,14 +165,10 @@
           body: JSON.stringify({
             _subject: subject,
             _template: 'table',
-            Model: model,
-            'Power Source': power,
-            'Pressing System': pressing,
-            'Briquette Shape': shape,
-            'Raw Material': material,
             Name: name,
+            'Phone / WhatsApp': phone,
             Email: email,
-            'Project Notes & Destination Port': notes || 'Not specified',
+            Message: notes || 'General quote inquiry',
           }),
         });
 
@@ -178,16 +178,15 @@
         formFeedback.className = 'form-feedback';
         formFeedback.innerHTML =
           `<strong>Inquiry Sent Successfully!</strong><br />` +
-          `Thank you, <strong>${name}</strong>. Your request for <strong>${model}</strong> (${power} &middot; ${pressing}) has been delivered to <strong>George@xtbailun.com</strong>.<br />` +
-          `<a class="feedback-whatsapp" href="${waHref}" target="_blank" rel="noopener noreferrer">Need a faster reply? Message us on WhatsApp (+86 150 0319 8857) &rarr;</a>`;
-        document.getElementById('rfqNotes').value = '';
+          `Thank you, <strong>${name}</strong>. We received your Phone / WhatsApp (<strong>${phone}</strong>) and email, and will contact you shortly.<br />` +
+          `<a class="feedback-whatsapp" href="${waHref}" target="_blank" rel="noopener noreferrer">Need a faster reply? Chat on WhatsApp (+86 150 0319 8857) &rarr;</a>`;
+        quoteForm.reset();
       } catch (err) {
-        // Graceful fallback if offline or blocked by local preview sandbox
         formFeedback.hidden = false;
         formFeedback.className = 'form-feedback';
         formFeedback.innerHTML =
           `<strong>Inquiry Ready for ${name}</strong><br />` +
-          `Configuration: <strong>${model}</strong> (${power} &middot; ${pressing}) &middot; Shape: ${shape} &middot; Material: ${material}.<br />` +
+          `Phone / WhatsApp: <strong>${phone}</strong> &middot; Email: <strong>${email}</strong><br />` +
           `<a class="feedback-mailto" href="${mailtoHref}">Send via Email (George@xtbailun.com) &rarr;</a>` +
           `<a class="feedback-whatsapp" href="${waHref}" target="_blank" rel="noopener noreferrer">Send via WhatsApp (+86 150 0319 8857) &rarr;</a>`;
       } finally {
